@@ -16,7 +16,7 @@ def NCBI(url):
 	r = requests.get(api_endpoint + url, headers={"api-key": key, "Accept": "application/json"})
 	
 	if r.status_code != 200:
-		raise Error(f"The NCBI API returned code {r.status_code} with body: \n{json.dumps(r.json(), indent=2)}")
+		raise Exception(f"The NCBI API returned code {r.status_code} with body: \n{json.dumps(r.json(), indent=2)}")
 	
 	while time.time() - start < 0.1:
 		continue
@@ -26,12 +26,12 @@ def NCBI(url):
 class Taxon:
 	def __init__(self, r, parent):
 		if "taxonomy" not in r:
-			raise Error("Report is not a taxon.")
+			raise Exception("Report is not a taxon.")
 		
 		taxon = r["taxonomy"]
 		
 		if "tax_id" not in taxon:
-			raise Error("Taxon lacks a tax_id")
+			raise Exception("Taxon lacks a tax_id")
 		
 		self.tax_id = taxon["tax_id"]
 		self.current_scientific_name = ""
@@ -185,7 +185,7 @@ while len(taxa_queue) > 0:
 	taxa_this_round = []
 	while len(taxa_this_round) < max_nodes_per_req and len(taxa_queue) > 0:
 		if taxa_queue[0].children is not None:
-			raise Error(f"Enqueued taxa '{taxa_queue[0].current_scientific_name}' ({taxa_queue[0].tax_id}) has already been processed.")
+			raise Exception(f"Enqueued taxa '{taxa_queue[0].current_scientific_name}' ({taxa_queue[0].tax_id}) has already been processed.")
 		
 		if not taxa_queue[0].consider_pruning():
 			taxa_this_round.append(taxa_queue[0])
